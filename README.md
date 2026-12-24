@@ -293,9 +293,9 @@ SecureVault is a complete local demonstration application, not a production bank
 
 SecureVault was developed as a team project by:
 
-- [Gul I Hina](https://www.linkedin.com/in/gul-i-hina)
-- [Noor Fatima](https://www.linkedin.com/in/noor-fatima-326b71409/)
-- [Haleema Sadia](https://www.linkedin.com/in/haleema-sadia-a485332a4/)
+- <a href="https://www.linkedin.com/in/gul-i-hina" target="_blank" rel="noopener noreferrer">Gul I Hina</a>
+- <a href="https://www.linkedin.com/in/noor-fatima-326b71409/" target="_blank" rel="noopener noreferrer">Noor Fatima</a>
+- <a href="https://www.linkedin.com/in/haleema-sadia-a485332a4/" target="_blank" rel="noopener noreferrer">Haleema Sadia</a>
 
 ## Licence
 
