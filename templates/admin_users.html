@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<h1>User Management (IT Administrator)</h1>
+<p class="muted">Admins manage accounts but cannot bypass audit logging: every action below is written to the HMAC-sealed audit trail. Passwords are never visible — only Argon2id hashes exist.</p>
+<div class="card"><table><tr><th>Username</th><th>Name</th><th>Role</th><th>Active</th><th>Failed logins</th><th>Locked until</th><th>Actions</th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ role_labels[u.role] }}</td>
+<td>{{ 'Yes' if u.is_active else 'No' }}</td><td>{{ u.failed_logins }}</td><td>{{ u.locked_until or '—' }}</td>
+<td><form method="post" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="hidden" name="user_id" value="{{ u.id }}">
+<button class="btn secondary" name="action" value="toggle_active" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+<button class="btn" name="action" value="unlock" type="submit">Unlock</button></form></td></tr>{% endfor %}
+</table></div>{% endblock %}

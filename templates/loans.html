@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h1>Loan Applications</h1>
+{% if current_role=='customer' %}<p><a class="btn" href="{{ url_for('apply_loan') }}">+ Apply for a loan</a></p>{% endif %}
+<div class="card"><table><tr><th>ID</th><th>Customer</th><th>Amount (PKR)</th><th>Purpose</th><th>Term</th><th>Status</th><th></th></tr>
+{% for loan in loans %}<tr><td>#{{ loan.id }}</td><td>{{ loan.customer_name }}</td>
+<td>{{ "{:,}".format(loan.amount) }}</td><td>{{ loan.purpose }}</td><td>{{ loan.term_months }} mo</td>
+<td><span class="badge {{ loan.status }}">{{ loan.status }}</span></td>
+<td><a href="{{ url_for('loan_detail', loan_id=loan.id) }}">Review</a></td></tr>{% endfor %}
+</table></div>{% endblock %}

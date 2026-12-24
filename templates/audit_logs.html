@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Audit Logs</h1><p class="muted">Hash-chained trail: each row's HMAC covers the previous row's tag plus all fields including IP. Editing any field or deleting a row breaks verification — even an IT Administrator cannot rewrite history silently.</p>
+{% if broken %}<div class="flash error">⚠ AUDIT CHAIN BROKEN — {{ broken|length }} row(s) failed verification (edited or deleted log entries detected): IDs {{ broken|list|sort|join(', ') }}</div>{% else %}<div class="flash success">✓ Hash chain intact — no edited or deleted rows detected.</div>{% endif %}
+<div class="card"><table><tr><th>ID</th><th>Time (UTC)</th><th>User</th><th>Action</th><th>Details</th><th>IP</th><th>HMAC</th></tr>
+{% for row, ok in logs %}<tr><td>{{ row.id }}</td><td>{{ row.timestamp }}</td><td>{{ row.username }}</td>
+<td><code>{{ row.action }}</code></td><td>{{ row.details }}</td><td>{{ row.ip_address }}</td>
+<td>{% if ok %}<span class="badge ok">✓ valid</span>{% else %}<span class="badge bad">✗ INVALID</span>{% endif %}</td></tr>{% endfor %}
+</table></div>{% endblock %}

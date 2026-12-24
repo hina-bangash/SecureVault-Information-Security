@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Apply for a Loan</h1><div class="card">
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Amount (PKR 1,000–1,000,000)<input name="amount" type="number" required min="1000" max="1000000"></label>
+<label>Term (months, 1–36)<input name="term_months" type="number" required min="1" max="36"></label>
+<label>Purpose<input name="purpose" required maxlength="200" placeholder="e.g. Small business equipment"></label>
+<button class="btn" type="submit">Submit application</button></form></div>
+{% endblock %}

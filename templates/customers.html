@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Customers</h1><p class="muted">Sensitive fields (national ID, income, repayment history) are AES-256-GCM encrypted in the database and decrypted only on the authorised detail page. Every view is audit-logged.</p>
+<div class="card"><table><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th></th></tr>
+{% for c in customers %}<tr><td>{{ c.id }}</td><td>{{ c.full_name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td>
+<td><a href="{{ url_for('customer_detail', customer_id=c.id) }}">View record</a></td></tr>{% endfor %}
+</table></div>{% endblock %}

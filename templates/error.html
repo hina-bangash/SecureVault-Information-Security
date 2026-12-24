@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<div class="loginwrap"><div class="card center">
+<div class="shield">{% if code==403 %}🚫{% else %}🔍{% endif %}</div>
+<h1>{{ code }} — {{ title }}</h1><p class="muted">{{ message }}</p>
+<p><a class="btn" href="{{ url_for('index') }}">Back to dashboard</a></p>
+</div></div>{% endblock %}

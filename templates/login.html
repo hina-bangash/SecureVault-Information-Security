@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Login · SecureVault{% endblock %}
+{% block content %}<div class="loginwrap"><div class="card">
+<div class="shield">🛡️</div><h1 class="center">SecureVault Micro-Finance</h1>
+<p class="muted center">Sign in with your account. Multi-factor authentication is required.</p>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Username<input name="username" required autocomplete="username" placeholder="e.g. officer1"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="btn" type="submit" style="width:100%">Continue to MFA →</button>
+</form>
+<p class="muted" style="font-size:13px">Five failed attempts lock the account for 15 minutes.</p>
+</div></div>{% endblock %}

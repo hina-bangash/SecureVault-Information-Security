@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ customer.full_name }}</h1><p class="muted">Customer #{{ customer.id }} · {{ customer.email }} · {{ customer.phone }}</p>
+<div class="card"><h2>🔓 Decrypted sensitive record (authorised view)</h2>
+<table>
+<tr><th>National ID (fictional)</th><td>{{ customer.national_id }}
+{% if customer.id_masked and customer.can_reveal %}
+<form method="post" action="{{ url_for('reveal_customer', customer_id=customer.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn secondary" type="submit">Reveal (logged)</button></form>
+{% elif customer.id_masked %}<span class="muted">(masked — your role cannot reveal)</span>{% endif %}
+</td></tr>
+<tr><th>Monthly income</th><td>{{ customer.monthly_income }}</td></tr>
+<tr><th>Repayment history</th><td>{{ customer.repayment_history }}</td></tr>
+</table>
+<p class="muted" style="font-size:13px">In SQLite these three fields exist only as AES-256-GCM ciphertext (nonce + ciphertext + authentication tag), e.g. <code>{{ customer.national_id_enc[:48] }}…</code></p>
+</div>
+<div class="card"><h2>Loan applications</h2>
+{% if loans %}<table><tr><th>ID</th><th>Amount (PKR)</th><th>Purpose</th><th>Term</th><th>Status</th><th></th></tr>
+{% for loan in loans %}<tr><td>#{{ loan.id }}</td><td>{{ "{:,}".format(loan.amount) }}</td><td>{{ loan.purpose }}</td>
+<td>{{ loan.term_months }} months</td><td><span class="badge {{ loan.status }}">{{ loan.status }}</span></td>
+<td><a href="{{ url_for('loan_detail', loan_id=loan.id) }}">View</a></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No applications.</p>{% endif %}</div>
+{% endblock %}

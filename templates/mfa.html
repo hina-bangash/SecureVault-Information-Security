@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}MFA Verification · SecureVault{% endblock %}
+{% block content %}<div class="loginwrap"><div class="card">
+<div class="shield">🔐</div><h1 class="center">Multi-Factor Authentication</h1>
+<p class="muted center">Enter the current 6-digit TOTP code from the authenticator app enrolled for this account during local setup.</p>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>6-digit code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456"></label>
+<button class="btn" type="submit" style="width:100%">Verify &amp; Sign In</button>
+</form></div></div>{% endblock %}

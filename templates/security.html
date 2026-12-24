@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block content %}
+<h1>Security Monitoring &amp; Network Defence</h1>
+<div class="grid">
+<div class="card"><div class="stat">{{ failed_logins }}</div><div class="statlabel">Failed login / MFA attempts</div></div>
+<div class="card"><div class="stat">{{ denied }}</div><div class="statlabel">Access-denied (RBAC) events</div></div>
+<div class="card"><div class="stat">{{ arp_alerts|length }}</div><div class="statlabel">ARP anomalies in simulated capture</div></div>
+</div>
+<div class="card"><h2>Reference firewall policy</h2>
+<table><tr><th>Rule</th><th>Action</th><th>Reason</th></tr>
+{% for r in firewall %}<tr><td>{{ r.rule }}</td><td>{{ r.action }}</td><td>{{ r.reason }}</td></tr>{% endfor %}
+</table><p class="muted">Reference setup scripts are in <code>docs/</code>; review every rule before applying it to a machine you administer.</p></div>
+<div class="card"><h2>Server / workstation hardening checklist</h2>
+<ul>{% for item in hardening %}<li>{{ item }}</li>{% endfor %}</ul></div>
+<div class="card"><h2>ARP Detection — Controlled Test</h2>
+<p class="muted">Interactive <strong>controlled software test</strong>: sample ARP observations are fed through the application's actual detection logic. This is entirely local and simulated — no spoofed packets are sent, the real network ARP table is not modified, and no network device is disrupted. It is <strong>not</strong> a real network attack.</p>
+<p>Test IP: <code>{{ arp_test_ip }}</code> · Normal MAC: <code>{{ arp_test_normal_mac }}</code> · Simulated changed MAC: <code>{{ arp_test_changed_mac }}</code></p>
+<form method="post" action="{{ url_for('arp_controlled_test') }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn" type="submit" name="action" value="normal">Run normal ARP observation</button></form>
+<form method="post" action="{{ url_for('arp_controlled_test') }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn" type="submit" name="action" value="changed">Run simulated MAC-change observation</button></form>
+<form method="post" action="{{ url_for('arp_controlled_test') }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn secondary" type="submit" name="action" value="reset">Reset test</button></form>
+{% if arp_test %}
+<table style="margin-top:12px"><tr><th>Observed IP</th><th>Previous MAC</th><th>New MAC</th><th>Detection result</th></tr>
+<tr><td><code>{{ arp_test.ip }}</code></td><td><code>{{ arp_test.previous_mac }}</code></td><td><code>{{ arp_test.new_mac }}</code></td>
+<td>{% if arp_test.detected %}<strong>CHANGE DETECTED</strong> — detector flagged the MAC change{% else %}<strong>No anomaly detected</strong> — observation consistent{% endif %}</td></tr></table>
+{% for alert in arp_test.alerts %}<div class="flash error" style="margin-top:12px">🚨 {{ alert }}</div>{% endfor %}
+<p class="muted">Observations in this test run: {{ arp_test.observation_count }}. Result recorded in the audit log (ARP_CONTROLLED_TEST).</p>
+{% else %}<p class="muted">No test run yet. Run the normal observation first to establish the baseline, then the simulated MAC-change observation.</p>{% endif %}
+</div>
+<div class="card"><h2>Network attack detection demo — ARP spoofing (simulated capture)</h2>
+<p class="muted">This is a <strong>simulated</strong> set of ARP observations (sender IP to sender MAC over time); no real network was attacked. The detector flags an IP suddenly claimed by a new MAC.</p>
+<table><tr><th>Time</th><th>IP address</th><th>Claimed MAC</th></tr>
+{% for o in arp_capture %}<tr><td>{{ o.timestamp }}</td><td>{{ o.ip }}</td><td><code>{{ o.mac }}</code></td></tr>{% endfor %}
+</table>
+{% for alert in arp_alerts %}<div class="flash error" style="margin-top:12px">🚨 {{ alert }}</div>{% endfor %}
+<h3>Live ARP table of this machine (own test setup)</h3>
+{% if live_arp %}<table><tr><th>IP address</th><th>MAC</th></tr>
+{% for e in live_arp %}<tr><td>{{ e.ip }}</td><td><code>{{ e.mac }}</code></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No complete ARP entries visible from the app process on this host.</p>{% endif %}
+<p class="muted">A gateway IP suddenly claimed by a different MAC is the detection signature above.</p>
+<p class="muted">Why it matters: ARP spoofing enables man-in-the-middle packet sniffing. TLS/HTTPS means sniffed application traffic stays encrypted; HSTS + certificate validation stop downgrade. </p>
+</div>{% endblock %}

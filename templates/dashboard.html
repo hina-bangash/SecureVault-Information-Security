@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ role_labels[current_role] }} Dashboard</h1>
+<p class="muted">Welcome, {{ session.full_name }}. You only see what your role permits — enforced on the server, not just hidden here.</p>
+<div class="grid">
+{% for key, value in stats.items() %}
+<div class="card"><div class="stat">{{ value }}</div><div class="statlabel">{{ key.replace('_',' ').title() }}</div></div>
+{% endfor %}
+</div>
+{% if current_role != 'admin' %}<div class="card"><h2>Recent loan applications</h2>
+{% if recent %}<table><tr><th>ID</th>{% if current_role!='customer' %}<th>Customer</th>{% endif %}<th>Amount (PKR)</th><th>Purpose</th><th>Status</th><th></th></tr>
+{% for loan in recent %}<tr><td>#{{ loan.id }}</td>
+{% if current_role!='customer' %}<td>{{ loan.customer_name }}</td>{% endif %}
+<td>{{ "{:,}".format(loan.amount) }}</td><td>{{ loan.purpose }}</td>
+<td><span class="badge {{ loan.status }}">{{ loan.status }}</span></td>
+<td><a href="{{ url_for('loan_detail', loan_id=loan.id) }}">View</a></td></tr>{% endfor %}
+</table>{% else %}<p class="muted">No loan applications yet.</p>{% endif %}
+</div>{% endif %}{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+<h1>Loan #{{ loan.id }} — {{ loan.customer_name }}</h1>
+<div class="card"><table>
+<tr><th>Amount</th><td>PKR {{ "{:,}".format(loan.amount) }}</td></tr>
+<tr><th>Purpose</th><td>{{ loan.purpose }}</td></tr>
+<tr><th>Term</th><td>{{ loan.term_months }} months</td></tr>
+<tr><th>Status</th><td><span class="badge {{ loan.status }}">{{ loan.status }}</span></td></tr>
+<tr><th>Applied</th><td>{{ loan.applied_at }}</td></tr>
+<tr><th>Integrity seal</th><td>{% if integrity %}<span class="badge ok">✓ VALID — record unmodified</span>{% else %}<span class="badge bad">✗ FAILED / NO SEAL — possible tampering</span>{% endif %}</td></tr>
+{% if loan.decided_by %}<tr><th>Decided by</th><td>{{ loan.decided_by }} at {{ loan.decided_at }}</td></tr>
+<tr><th>Decision note</th><td>{{ loan.decision_note or '—' }}</td></tr>
+<tr><th>HMAC-SHA-256 tag</th><td><code>{{ loan.hmac_tag }}</code></td></tr>
+<tr><th>Integrity verification</th><td>{% if integrity %}<span class="badge ok">✓ VALID — record unmodified</span>{% else %}<span class="badge bad">✗ FAILED — possible tampering</span>{% endif %}</td></tr>
+{% endif %}
+</table></div>
+{% if loan.status=='Pending' and can(current_role,'decide_loans') %}
+<div class="card"><h2>Record decision (Loan Officer only)</h2>
+<form method="post" action="{{ url_for('decide_loan', loan_id=loan.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Decision note<textarea name="note" rows="2" placeholder="Reason recorded in audit trail"></textarea></label>
+<button class="btn" name="decision" value="Approved" type="submit">✓ Approve</button>
+<button class="btn danger" name="decision" value="Rejected" type="submit">✗ Reject</button>
+</form></div>
+{% elif loan.status=='Pending' %}
+<div class="card"><p class="muted">Awaiting a Loan Officer decision. Your role ({{ role_labels[current_role] }}) cannot approve or reject loans — the server returns 403 if attempted.</p></div>
+{% endif %}
+{% endblock %}

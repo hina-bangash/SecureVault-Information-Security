@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>Integrity Verification</h1>
+<p class="muted">Each decided loan is sealed with HMAC-SHA-256 over (loan, customer, amount, status, officer, time). Verification recomputes the tag; any unauthorised edit breaks it.</p>
+<div class="card"><table><tr><th>Loan</th><th>Customer</th><th>Amount</th><th>Status</th><th>Decided by</th><th>Verification</th></tr>
+{% for loan, ok in results %}<tr><td>#{{ loan.id }}</td><td>{{ loan.customer_name }}</td>
+<td>PKR {{ "{:,}".format(loan.amount) }}</td><td><span class="badge {{ loan.status }}">{{ loan.status }}</span></td>
+<td>{{ loan.decided_by }}</td>
+<td>{% if ok %}<span class="badge ok">✓ VALID</span>{% else %}<span class="badge bad">✗ TAMPERING DETECTED</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>⚠ Adverse-condition test: simulated tampering</h2>
+<p>Safely simulates an attacker editing a loan amount in a <strong>copy</strong> of the record (the real database is not changed), then re-runs verification.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="btn danger" type="submit">Simulate unauthorised modification</button></form>
+{% if tamper %}
+<p style="margin-top:16px">Loan #{{ tamper.loan_id }}: original amount PKR {{ "{:,}".format(tamper.original_amount) }}
+→ forged amount PKR {{ "{:,}".format(tamper.forged_amount) }}.</p>
+{% if tamper.detected %}<div class="flash error">✗ TAMPERING DETECTED — HMAC verification failed for the forged record. The application flags it and keeps running normally.</div>
+{% else %}<div class="flash success">Verification passed (unexpected).</div>{% endif %}
+{% endif %}</div>
+{% endblock %}
