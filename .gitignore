@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+database/*.db
+database/.secret_key
+database/.hmac_key
+database/.flask_secret
+database/.tamper_backup.txt
+certs/
+*.pem
+*.key
+.DS_Store
